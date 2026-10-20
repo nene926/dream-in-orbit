@@ -54,3 +54,48 @@ La comparaison visuelle ne permet pas de conclure à une absence de corrélation
 Construire une baseline constante pour les 33 circuits, calculée à partir des données d’entraînement, puis produire les prédictions aux heures demandées et mesurer le RMSE avec `evaluate.py`.
 
 Aucun modèle n’a encore été entraîné et aucun score de prédiction n’a encore été obtenu.
+
+## 20 octobre 2026 — Deuxième session : première baseline évaluée
+
+### Objectif
+Construire une prédiction simple pour disposer d’un score de référence avant de développer des modèles plus complexes.
+
+### Travail réalisé
+- Création de `train_baseline.py` : lecture de toute la période `annee1`, calcul des moyennes horaires, puis d’une moyenne par circuit.
+- Sauvegarde des 33 constantes dans `models/baseline.json`.
+- Création de `predict.py`, avec les options `--test_dir` et `--out`.
+- Génération d’une prédiction constante par circuit pour chacune des heures demandées.
+- Évaluation avec le script officiel `evaluate.py`.
+
+### Résultats
+
+| Indicateur | Résultat |
+|---|---:|
+| Heures d’entraînement observées | 16 456 |
+| Circuits prédits | 33 |
+| Heures prédites | 16 319 |
+| Heures évaluées avec vérité disponible | 16 073 |
+| Valeurs évaluées | 530 409 |
+| **RMSE de référence** | **0,105753** |
+
+Les heures sans vérité disponible ne sont pas notées, mais les prédictions couvrent toutes les heures demandées.
+
+### Notions abordées
+- **Baseline** : méthode simple servant de référence pour mesurer les améliorations.
+- **Entraînement** : ici, calculer les 33 constantes à partir des données d’entraînement.
+- **Prédiction** : réutiliser ces constantes sur une autre période.
+- **Validation** : comparer les prédictions aux mesures réelles sans utiliser ces réponses pour produire les prédictions.
+- **RMSE** : racine de la moyenne des erreurs au carré. Plus il est faible, mieux c’est ; ce n’est pas un pourcentage.
+- **Agrégation horaire** : chaque sortie représente le courant moyen d’une heure, et non une mesure instantanée.
+- **Checkpoint** : sauvegarde d’un modèle et, selon son contenu, de l’état nécessaire pour reprendre son entraînement.
+
+### Limites de la baseline
+Le modèle prédit toujours la même valeur pour un circuit. Il n’utilise ni le planning, ni le contexte, ni les sept jours initiaux, ni une mémoire du passé.
+
+Ce n’est donc pas encore le réseau de neurones demandé pour le rendu. Le score global ne permet pas non plus d’identifier les circuits ou les périodes où les erreurs sont les plus importantes.
+
+### Calcul local et cloud
+Le travail actuel fonctionne sur mon ordinateur. Colab ou Kaggle pourront devenir utiles pour accélérer les entraînements de réseaux si leur durée limite les expériences. Un GPU n’est pas nécessaire pour cette baseline.
+
+### Prochaine étape
+Analyser les erreurs par circuit et dans le temps : calculer le biais moyen, la MAE et le RMSE, puis tracer les prédictions face à la réalité. Utiliser ce diagnostic pour choisir une amélioration à tester.
