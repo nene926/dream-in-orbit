@@ -1,0 +1,56 @@
+# Journal de bord — Dream in Orbit
+
+## 20 octobre 2026 — Installation et première exploration
+
+### Objectif du projet
+
+Prédire les courants moyens horaires de 33 circuits d’un satellite à partir de son planning, de son contexte et de sept jours de mesures initiales. Après cette initialisation, les véritables courants futurs ne doivent pas être utilisés pour produire les prédictions.
+
+### Travail réalisé
+
+- Création et connexion du dépôt GitHub à la plateforme Intelligence Lab.
+- Mise en place du dossier local avec GitHub Desktop et ouverture dans VS Code.
+- Organisation des données dans `data/annee1` et `data/annee2`.
+- Configuration du `.gitignore` pour exclure les données, la validation et l’environnement Python.
+- Création d’un environnement `.venv` et installation de pandas, NumPy et Matplotlib.
+- Correction d’une erreur de copie : les fichiers macOS commençant par `._` ne sont pas les véritables scripts.
+- Exécution réussie de `make_validation.py`.
+
+La validation contient **16 319 heures à prédire**, du **17 juillet 2010 à 01:00 UTC au 26 mai 2012 à 23:00 UTC**.
+
+### Exploration des données
+
+Création de `exploration.py` pour lire les 10 000 premières mesures d’`annee1/power.csv`, convertir les dates, afficher des statistiques et tracer trois circuits.
+
+L’échantillon couvre environ 89 heures, du 22 au 25 août 2008. Aucune valeur manquante n’a été détectée dans les trois circuits étudiés sur cet échantillon.
+
+| Circuit | Observation |
+|---|---|
+| `NPWD2402` | Faible dispersion relative autour de sa moyenne sur l’échantillon. |
+| `NPWD2532` | Oscillations fréquentes des moyennes horaires et chute importante le 25 août. |
+| `NPWD2561` | Sur les six premières heures, basculements répétés entre un niveau bas proche de 0,004 et un niveau haut proche de 0,74–0,75. |
+
+### Ce que j’ai compris
+
+- Un DataFrame est un tableau manipulé avec pandas.
+- `ut_ms` contient des dates exprimées en millisecondes depuis le 1er janvier 1970 UTC.
+- `resample("1h").mean()` regroupe les mesures par heure et calcule leur moyenne.
+- Les statistiques des mesures brutes et celles des moyennes horaires sont différentes.
+- Une moyenne horaire peut masquer des basculements brusques entre deux niveaux.
+- L’échelle verticale influence fortement l’impression visuelle de variabilité.
+- Un courant se mesure en ampères ; une tension se mesure en volts. L’unité exacte des données reste à confirmer dans leur documentation.
+- La part du temps passée au niveau haut permet d’expliquer la moyenne d’un signal à deux niveaux.
+
+Exemple : 45 minutes à 0,74 et 15 minutes à 0,004 donnent une moyenne de 0,556.
+
+### Limites et hypothèses
+
+Les formes ressemblant à des « W » ne suffisent pas à démontrer une périodicité. La fonction physique des circuits et les causes des variations ne sont pas encore établies.
+
+La comparaison visuelle ne permet pas de conclure à une absence de corrélation entre circuits. Les observations portent sur un court échantillon et ne décrivent pas encore toute la période.
+
+### Prochaine étape
+
+Construire une baseline constante pour les 33 circuits, calculée à partir des données d’entraînement, puis produire les prédictions aux heures demandées et mesurer le RMSE avec `evaluate.py`.
+
+Aucun modèle n’a encore été entraîné et aucun score de prédiction n’a encore été obtenu.
