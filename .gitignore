@@ -2,3 +2,16 @@
 data/
 validation/
 __pycache__/
+
+# Donnees du satellite
+data/
+annee1/
+annee2/
+kit_etudiants/
+kit_etudiants.zip
+
+# Fichiers generes pour la validation
+validation/
+
+# Environnement Python local
+.venv/
