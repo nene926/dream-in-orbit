@@ -138,3 +138,75 @@ Les régimes de courant pourraient être associés aux opérations planifiées :
 ### Prochaine étape
 
 Inspecter `ftl.csv`, comprendre ses intervalles et préparer leur transformation en variables horaires. Les relations seront apprises sur l’entraînement puis évaluées sur la validation, sans utiliser les réponses de validation pour ajuster les paramètres.
+
+**### Séance 2 — Transformer le planning du satellite en données horaires**
+
+**Objectif :** préparer les informations du fichier `ftl.csv` pour améliorer notre baseline constante, dont le RMSE de référence est **0,105753**.
+
+**### 1. Comprendre et vérifier le planning**
+
+Le fichier FTL décrit des intervalles d’activité : début, fin, mode du satellite et indicateur de communication.
+
+Sur les données d’entraînement, nous avons observé :
+
+\- **19 571 intervalles**, sans durée nulle ou négative.
+\- **Aucun doublon exact.**
+\- **695 chevauchements détectés** avec des modes différents.
+\- **178 comparaisons** présentant des indicateurs de communication différents.
+\- **15 trous internes de couverture**, représentant environ **23,623 heures**.
+
+Les premiers chevauchements examinés concernent notamment `EARTH` et `RADIO_SCIENCE`. Ils ne suffisent pas à conclure que les données sont erronées : plusieurs descriptions d’activité peuvent se superposer.
+
+**### 2. Choisir comment représenter ces informations**
+
+Nous avons choisi de conserver les informations disponibles sans attribuer arbitrairement la priorité à un mode.
+
+Pour chaque heure, nous calculons :
+
+\- La **fraction de temps couverte par chaque mode**.
+\- La fraction couverte par une indication de communication active ou inactive.
+\- La fraction présentant simultanément des indications de communication contradictoires.
+\- La fraction sans couverture du planning.
+\- La fraction couverte par un mode absent de l’entraînement.
+
+Les intervalles d’un même mode sont fusionnés avant le calcul pour éviter de compter deux fois une même durée.
+
+**Exemple :** `mode_EARTH = 0,75` signifie que le mode EARTH couvre 45 minutes de l’heure. Il s’agit d’une proportion de durée, pas d’une probabilité.
+
+Comme plusieurs modes peuvent se superposer, la somme des fractions des modes peut dépasser 1.
+
+**### 3. Créer les tableaux horaires**
+
+Nous avons utilisé :
+
+\- `features_ftl.py` pour transformer les intervalles en proportions horaires.
+\- `prepare_ftl.py` pour appliquer cette transformation à l’entraînement et à la validation.
+
+Résultats :
+
+\| Indicateur                                      \| Entraînement \| Validation \|
+\| ----------------------------------------------- \| ------------ \| ---------- \|
+\| Nombre d’heures                                 \| 16 456       \| 16 319     \|
+\| Nombre de colonnes, timestamp compris           \| 20           \| 20         \|
+\| Heures touchées par une absence de couverture   \| 40           \| 0          \|
+\| Heures touchées par un conflit de communication \| 128          \| 7          \|
+\| Heures contenant un mode inconnu                \| 0            \| 7          \|
+
+Fichiers produits :
+
+\- `data/processed/ftl_train.csv`
+\- `validation/ftl_validation.csv`
+
+**Attention :** 40 heures touchées par une absence de couverture ne signifient pas 40 heures entièrement manquantes. Une interruption de quelques secondes suffit à faire compter une heure.
+
+Les 7 heures avec un mode inconnu en validation contiennent un mode absent de l’entraînement. Cette situation est explicitement représentée dans les données.
+
+**### 4. Ce que j’ai appris**
+
+\- Un planning par intervalles doit être transformé pour correspondre à des prédictions horaires.
+\- Compter les intervalles ne permet pas de connaître le temps passé dans chaque activité.
+\- Une absence d’information ne signifie pas une absence d’activité.
+\- Les chevauchements nécessitent un traitement pour éviter les doubles comptes.
+\- La préparation doit fonctionner de la même manière sur l’entraînement et sur les nouvelles données.
+
+**Bilan :** les variables horaires issues du FTL sont prêtes. Nous n’avons pas encore entraîné de modèle utilisant ces variables, donc nous ne savons pas encore si elles améliorent le RMSE.
