@@ -99,3 +99,42 @@ Le travail actuel fonctionne sur mon ordinateur. Colab ou Kaggle pourront deveni
 
 ### Prochaine étape
 Analyser les erreurs par circuit et dans le temps : calculer le biais moyen, la MAE et le RMSE, puis tracer les prédictions face à la réalité. Utiliser ce diagnostic pour choisir une amélioration à tester.
+
+## 21 octobre 2026 — Séance 1 : analyse des erreurs
+
+### Travail réalisé
+
+Création de deux scripts :
+
+- `analyse_erreurs.py` : calcul du biais, de la MAE, du RMSE et de la contribution à l’erreur quadratique pour chaque circuit ; visualisation des prédictions face à la réalité.
+- `compare_periodes.py` : comparaison des distributions sur l’entraînement, les 14 premiers jours de validation et la validation complète.
+
+Le RMSE recalculé correspond au score officiel : **0,105753**.
+
+### Résultats principaux
+
+Trois circuits représentent **70,43 % de l’erreur quadratique totale** :
+
+| Circuit | Contribution | Diagnostic |
+| NPWD2551 | 36,41 % | Moyennes d’entraînement et de validation proches, mais fortes variations que la constante ne reproduit pas. |
+| NPWD2451 | 24,79 % | Les deux premières semaines sont plus basses et moins dispersées que la validation complète. |
+| NPWD2851 | 9,23 % | Hausse du niveau moyen en validation et forte diminution des heures proches de zéro. |
+
+Les 14 premiers jours ne suffisent donc pas à décrire le comportement de toute la validation.
+
+### Notions clarifiées
+
+- Un biais faible peut cacher de grandes erreurs positives et négatives qui se compensent.
+- L’écart-type mesure la dispersion, pas la vitesse des variations.
+- L’intervalle moyenne ± écart-type ne contient pas automatiquement la majorité des observations.
+- Le quantile à 90 % est un seuil sous lequel se trouvent environ 90 % des valeurs.
+- La moyenne minimise l’erreur quadratique des prédictions constantes ; la médiane minimise leur erreur absolue.
+- Pour une constante, la MSE se décompose en variance des valeurs et biais au carré.
+
+### Hypothèse à tester
+
+Les régimes de courant pourraient être associés aux opérations planifiées : modes de pointage et communications. Exploiter ces informations pourrait améliorer la prédiction par rapport à une constante globale.
+
+### Prochaine étape
+
+Inspecter `ftl.csv`, comprendre ses intervalles et préparer leur transformation en variables horaires. Les relations seront apprises sur l’entraînement puis évaluées sur la validation, sans utiliser les réponses de validation pour ajuster les paramètres.
