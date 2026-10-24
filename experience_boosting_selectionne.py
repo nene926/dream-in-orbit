@@ -39,15 +39,17 @@ y = y[valides]
 if len(y) == 0:
     raise ValueError("Aucune heure exploitable.")
 
-# Paramètres fixés avant d'observer le résultat de validation.
-modele = HistGradientBoostingRegressor(
+# Configuration A sélectionnée sur la validation interne.
+# Les paramètres restent fixés avant l'évaluation sur annee2.
+modele = GradientBoostingRegressor(
     loss="squared_error",
+    n_estimators=37,
     learning_rate=0.05,
-    max_iter=200,
-    max_leaf_nodes=15,
+    max_depth=3,
     min_samples_leaf=50,
-    l2_regularization=1.0,
-    early_stopping=False,
+    subsample=1.0,
+    max_features=1.0,
+    n_iter_no_change=None,
     random_state=42,
 )
 
@@ -55,7 +57,7 @@ print(f"Entraînement sur {len(y)} heures…")
 modele.fit(X, y)
 
 Path("models").mkdir(exist_ok=True)
-with open("models/boosting_2551.pkl", "wb") as fichier:
+with open("models/boosting_2551_selectionne.pkl", "wb") as fichier:
     pickle.dump(
         {
             "modele": modele,
@@ -104,7 +106,7 @@ if not np.isfinite(predictions).all():
 resultat = ridge.loc[heures].copy()
 resultat[CIRCUIT] = predictions
 resultat.to_csv(
-    "validation/pred_ridge_boost2551.csv",
+    "validation/pred_ridge_boost2551_selectionne.csv",
     index_label="ut_ms",
 )
 
@@ -133,4 +135,4 @@ for nom, tableau in [
     )
     print(f"RMSE {CIRCUIT} — {nom} : {rmse:.6f}")
 
-print("Fichier créé : validation/pred_ridge_boost2551.csv")
+print("Fichier créé : validation/pred_ridge_boost2551_selectionne.csv")

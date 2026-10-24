@@ -321,3 +321,123 @@ Après cette comparaison :
 Le modèle final devra être un réseau de neurones.
 Les modèles classiques servent à établir des références et à tester
 rapidement nos hypothèses.
+
+
+## Séance du 24 octobre — Sélection du boosting et ajout du contexte solaire
+
+### Objectifs
+
+- Tester la régularisation du gradient boosting.
+- Sélectionner ses paramètres sur une validation chronologique interne.
+- Mesurer l’apport du contexte solaire pour les circuits prioritaires.
+
+### 1. Comparaison des configurations de boosting
+
+Découpage d’annee1 :
+- Entraînement : 13 164 premières heures.
+- Validation interne : 3 292 dernières heures.
+- Début de validation : 22 février 2010 à 18 h UTC.
+
+Trois configurations ont été comparées sur NPWD2551 :
+- A : toutes les lignes et toutes les variables.
+- B : sous-échantillonnage de 80 % des lignes.
+- C : sous-échantillonnage des lignes et sélection aléatoire des variables.
+
+| Configuration | Nombre d’arbres sélectionné | RMSE interne |
+| :--- | ---: | ---: |
+| Ridge | — | 0,384215 |
+| A | 37 | 0,365960 |
+| B | 33 | 0,366560 |
+| C | 40 | 0,365891 |
+
+Les trois boostings battent Ridge sur cette période.
+L’écart entre A et C est trop faible pour démontrer un bénéfice robuste
+du sous-échantillonnage.
+
+Nous avons retenu A à 37 arbres comme candidat de référence.
+
+### 2. Vérification sur annee2
+
+Après réentraînement sur tout annee1 :
+
+| Modèle | RMSE NPWD2551 | RMSE global |
+| :--- | ---: | ---: |
+| Ridge | 0,341885 | 0,104479 |
+| Boosting sélectionné sur 2551 + Ridge ailleurs | 0,335884 | 0,103888 |
+
+La sélection interne a débouché sur une amélioration sur annee2.
+Le meilleur RMSE global actuel est 0,103888, contre 0,105753
+pour la baseline constante initiale.
+
+### 3. Préparation du contexte solaire
+
+Deux fichiers ont été exploités :
+
+- ltdata.csv : six variables journalières associées aux heures du même
+  jour UTC, notamment distances et durées d’éclipse.
+- saaf.csv : moyenne et écart-type horaires de sa, sx, sy et sz,
+  accompagnés d’indicateurs de couverture.
+
+Points de vigilance :
+- SAAF présente des interruptions atteignant 157 minutes en validation.
+- Les moyennes sont calculées sur les observations disponibles,
+  sans pondération exacte par la durée.
+- Les définitions et unités SAAF restent à confirmer avant toute
+  transformation trigonométrique.
+- Les données absentes sont remplacées par les médianes apprises
+  uniquement sur le bloc d’entraînement.
+- La durée journalière d’éclipse ne situe pas précisément les éclipses
+  dans la journée.
+
+### 4. Premier essai avec contexte sur annee2
+
+Avec le même boosting à 37 arbres, l’ajout conjoint de LT et SAAF
+dégrade les résultats :
+
+- RMSE NPWD2551 : 0,335884 → 0,351316.
+- RMSE global : 0,103888 → 0,105423.
+
+Cette configuration n’a donc pas remplacé notre meilleure référence.
+
+### 5. Ablation sur la validation interne
+
+Nous avons comparé quatre groupes d’entrées, avec les mêmes réglages
+et les mêmes heures pour chaque circuit.
+
+| Circuit | FTL | FTL + LT | FTL + SAAF | FTL + LT + SAAF |
+| :--- | ---: | ---: | ---: | ---: |
+| NPWD2551 | 0,365960 | 0,288821 | 0,351715 | 0,280966 |
+| NPWD2451 | 0,283724 | 0,266730 | 0,289769 | 0,277940 |
+| NPWD2851 | 0,147255 | 0,168454 | 0,155097 | 0,167197 |
+
+Résultats :
+- 2551 : gain interne de 23,22 % avec toutes les entrées.
+- 2451 : gain interne de 5,99 % avec FTL + LT.
+- 2851 : le FTL seul reste meilleur.
+
+### Conclusions et hypothèses
+
+- L’utilité des variables dépend du circuit.
+- Le sous-échantillonnage peut régulariser un modèle, mais ne garantit
+  ni l’absence de surapprentissage ni un meilleur score.
+- Une forte amélioration interne ne garantit pas une amélioration
+  sur la période suivante.
+- Sur 2551, le contraste entre validation interne et annee2 suggère
+  des relations insuffisamment stables entre périodes.
+- Sur 2851, le contexte améliore l’ajustement à l’entraînement mais
+  dégrade la validation.
+
+Ces observations ne prouvent pas que les variables solaires sont
+inutiles ni que le surapprentissage explique seul les dégradations.
+
+### Prochaines étapes
+
+1. Vérifier la stabilité de l’apport du contexte sur une autre coupure
+   chronologique interne, sans multiplier les essais sur annee2.
+2. Finaliser une première sélection d’entrées.
+3. Construire une baseline neuronale pour les 33 circuits.
+4. Ajouter ensuite événements, commandes et mémoire.
+5. Évaluer la simulation autonome, la dérive et l’incertitude.
+
+Le GPU n’est pas nécessaire pour les expériences actuelles.
+Son intérêt sera évalué lors des entraînements neuronaux séquentiels.
