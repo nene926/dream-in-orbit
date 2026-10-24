@@ -210,3 +210,114 @@ Les 7 heures avec un mode inconnu en validation contiennent un mode absent de l�
 \- La préparation doit fonctionner de la même manière sur l’entraînement et sur les nouvelles données.
 
 **Bilan :** les variables horaires issues du FTL sont prêtes. Nous n’avons pas encore entraîné de modèle utilisant ces variables, donc nous ne savons pas encore si elles améliorent le RMSE.
+
+## Séance du 24 octobre — Première régression et spécialisation des circuits
+
+### Objectif
+
+Tester si le planning horaire FTL permet de prédire les courants plus
+précisément que notre baseline constante, puis identifier les circuits
+sur lesquels concentrer les prochains efforts.
+
+### Travail réalisé
+
+- Entraînement d’une régression Ridge utilisant les 19 variables FTL.
+- Apprentissage de coefficients distincts pour chacun des 33 circuits.
+- Prédiction et évaluation sur la période de validation.
+- Comparaison des erreurs circuit par circuit.
+- Analyse du courant de NPWD2551 selon les activités, sur l’entraînement.
+
+### Résultats globaux
+
+| Modèle | RMSE de validation |
+| :--- | ---: |
+| Baseline constante | 0,105753 |
+| Ridge avec FTL | 0,104479 |
+
+Le RMSE diminue de 0,001274, soit environ 1,20 %.
+Le gain est faible et ne concerne pas uniformément les circuits.
+
+### Résultats des circuits prioritaires
+
+| Circuit | RMSE constante | RMSE Ridge | Évolution du RMSE |
+| :--- | ---: | ---: | ---: |
+| NPWD2551 | 0,366586 | 0,341885 | −6,74 % |
+| NPWD2451 | 0,302445 | 0,311648 | +3,04 % |
+| NPWD2851 | 0,184585 | 0,188663 | +2,21 % |
+
+Ces trois circuits représentent encore 69,29 % de l’erreur quadratique
+de Ridge. NPWD2531 se dégrade également : son RMSE augmente de 10,05 %.
+
+Ridge produit 2 030 prédictions négatives, dont 311 sur NPWD2551.
+Le minimum prédit pour ce circuit est −0,092460.
+
+### Observations sur NPWD2551
+
+Nous avons étudié les heures dont au moins 80 % de la durée sont
+couverts par un mode donné.
+
+| Groupe | Heures | Courant moyen | Part proche de zéro |
+| :--- | ---: | ---: | ---: |
+| Toutes les heures | 16 456 | 0,2790 | 52,10 % |
+| EARTH | 7 204 | 0,0960 | 79,39 % |
+| RADIO_SCIENCE | 649 | 0,0031 | 97,69 % |
+| WARMUP | 796 | 0,5528 | 32,66 % |
+| D4PNPO | 130 | 0,6305 | 17,69 % |
+
+« Proche de zéro » correspond ici à un courant inférieur à 0,01.
+Cela ne prouve pas que le circuit est physiquement éteint.
+
+Les groupes peuvent se chevaucher. Leurs effectifs ne doivent pas
+être additionnés. Les modes très rares ne permettent pas de tirer
+des conclusions solides.
+
+### Hypothèses
+
+1. Le FTL contient une information utile pour NPWD2551.
+   La baisse de son RMSE avec Ridge soutient cette hypothèse.
+
+2. Des seuils et des interactions entre variables pourraient mieux
+   représenter ses régimes de courant qu’une formule linéaire.
+   Cette hypothèse reste à tester.
+
+3. Les fortes variations restantes pourraient dépendre du Soleil,
+   des éclipses, des commandes ou des activités précédentes.
+   Les expériences actuelles ne permettent pas de les départager.
+
+4. NPWD2451 et NPWD2851 pourraient nécessiter d’autres informations
+   ou une autre représentation. Leur dégradation ne démontre pas
+   que le planning est inutile.
+
+### Notions clarifiées
+
+- Un gain global peut masquer des dégradations sur certains circuits.
+- La contribution à l’erreur globale repose sur les erreurs au carré.
+- Réduire de 40 % le RMSE des trois circuits dominants de la baseline,
+  sans modifier les autres, réduirait le RMSE global d’environ 25,9 %.
+- Une expérience sans historique ne teste pas la mémoire du système.
+- Une association entre activité et courant ne prouve pas une causalité.
+- Une spécialisation doit apprendre sur l’entraînement, sans utiliser
+  les consommations futures de validation pour corriger les prédictions.
+
+### Prochaine expérience
+
+Entraîner un gradient boosting sur NPWD2551 avec les mêmes variables FTL.
+Conserver les prédictions Ridge pour les 32 autres circuits afin
+d’isoler l’effet de cette modification.
+
+Références à battre :
+- RMSE NPWD2551 : 0,341885.
+- RMSE global : 0,104479.
+
+Aucun résultat de boosting n’est encore disponible.
+
+### Direction du projet
+
+Après cette comparaison :
+- Ajouter le contexte solaire et les éclipses.
+- Construire une première baseline neuronale.
+- Introduire ensuite la mémoire et mesurer la dérive en simulation.
+
+Le modèle final devra être un réseau de neurones.
+Les modèles classiques servent à établir des références et à tester
+rapidement nos hypothèses.
