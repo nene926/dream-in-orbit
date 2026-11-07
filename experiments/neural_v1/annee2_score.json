@@ -1,0 +1,7 @@
+{
+  "rmse": 0.10461231175036498,
+  "n_requested": 16319,
+  "n_scored_hours": 16073,
+  "n_values": 530409,
+  "negative_predictions": 12630
+}
