@@ -1,0 +1,89 @@
+# Registre des experiences
+
+Avant un essai : lire ce registre, fixer l'hypothese, la periode, la graine et les entrees.
+Apres un essai : conserver protocole, courbes et scores ; ajouter le resultat ici et
+le resume dans le README racine. Ne pas choisir une graine sur annee2.
+
+## Resultats externes — annee2, evaluateur officiel
+
+| Experience | RMSE global | Provenance / conclusion |
+|---|---:|---|
+| Constante | 0,105753 | Console utilisateur, reference initiale |
+| Ridge FTL | 0,104479 | Console utilisateur |
+| Ridge + boosting selectionne sur 2551 | 0,103888 | Console utilisateur, meilleure reference classique |
+| Ridge + boosting contexte sur 2551 | 0,105423 | Console utilisateur, regression de performance |
+| MLP v1 | 0,104612 | `neural_v1/`, sans memoire |
+| GRU v1 | 0,119397 | `world_model/scores.csv`, surestimation notamment de 2551 |
+| GRU residuel graine 42 | 0,104792 | `world_model/scores.csv` |
+| Ensemble GRU 42/43/44 | 0,104287 | Poids fournis ; inference Windows reproduite par utilisateur |
+| Ensemble des MLP apparies sans memoire | 0,104263 | Ablation ; gain externe de la memoire non demontre |
+
+Les scores internes ci-dessous ne sont PAS comparables directement a ce tableau.
+
+## Contexte neuronal — deux blocs d'annee1, trois graines
+
+Source : sorties console transmises par l'utilisateur le 11 novembre 2026.
+Scripts locaux : `experience_contexte_neuronal.py`, `verifier_contexte_graines.py`.
+Ils n'etaient pas encore presents sur GitHub lors de la centralisation : les conserver
+et les committer avant de les deplacer. Le lanceur les detecte a la racine s'ils existent.
+
+| Graine | FTL | FTL thermique | FTL LT complet |
+|---|---:|---:|---:|
+| 42 | 0,136176 | 0,129485 | 0,135602 |
+| 43 | 0,136062 | 0,138078 | 0,138078 |
+| 44 | 0,136549 | 0,127585 | 0,133493 |
+| Moyenne des RMSE | 0,136262 | 0,131716 | 0,135725 |
+
+Chaque case par graine agrege les erreurs carrees des blocs 60-80 et 80-100 %.
+La derniere ligne moyenne ces RMSE : ce n'est pas le score d'un ensemble de predictions.
+Le thermique gagne sur deux graines, mais degrade la moyenne du second bloc.
+Nombreuses epoques zero : aucune amelioration retenue par rapport a la moyenne initiale.
+Ne pas relancer a l'identique ; prochain test doit ajouter une information ou diagnostiquer les pertes.
+
+## Preparation solaire — executee localement par l'utilisateur
+
+`prepare_physique.py` : 16 488 heures, 10 colonnes, couverture de la grille minute 1,0,
+aucune valeur manquante sur annee1. Indicateurs non corriges des eclipses, pas de score
+predictif. Cette couverture ne prouve pas l'exactitude de la reconstruction thermique.
+Le CSV `data/processed/physique_train.csv` reste local et exclu de GitHub.
+
+## DENSE-01 — prepare, pas encore execute sur le kit
+
+Commande :
+```bash
+python run_experiment.py dense_specialise --features solaire --seed 42
+```
+
+Hypothese : des reseaux par circuit utilisant le contexte solaire et ses historiques
+peuvent surpasser un petit reseau sur les memes entrees. Circuits 2451 et 2851.
+Deux blocs chronologiques 60-80 et 80-100 %, exclusion initiale de 169 heures de notation.
+Deux architectures par circuit : petit 64/64 et adaptation de la troisieme equipe.
+Huit entrainements ; max 80 epoques, patience 12, graine 42, AdamW 3e-4.
+Normalisation et imputation apprises uniquement sur le bloc passe ; sortie lineaire
+pendant l'apprentissage et courants negatifs ramenes a zero pour la mesure.
+Courbes train/validation et scores par circuit sauvegardes automatiquement.
+
+Sortie : `dense_specialise/solaire_seed_42/`. Le script refuse d'ecraser une experience
+terminee. Le prochain controle, si utile, sera `--features ftl` avec le meme protocole.
+Pas d'annee2 a cette etape et aucun remplacement du simulateur final.
+
+Source primaire : [code de shelfwise](https://github.com/shelfwise/Mars-Express-Challenge/blob/master/nn_models_2451_2851.py).
+Largeurs et dropout repris : 2451 = 64/128/128/256/256/256, dropout 0,2 ;
+2851 = 128/128/128, dropout 0,5. Adaptations explicites : PReLU au lieu de SReLU,
+standardisation de la cible au lieu du facteur 1000, AdamW, arret precoce et nos
+propres variables. Les variables DMOP/EVTF de leur solution ne sont pas encore incluses.
+Ce n'est donc ni une reproduction exacte, ni une promesse de leur score historique.
+
+## Organisation
+
+- `scripts/dense_specialise.py` : nouvel essai actif.
+- `scripts/history/` : anciens scripts de diagnostic et boosting preserves, retires de la racine.
+- Les dossiers de resultats historiques restent en place.
+- Les modules importes par train/predict restent a la racine pour conserver la compatibilite.
+- `diagnostic_contexte.txt` a ete supprime du suivi : sortie regenerable, historique Git conserve.
+
+Lister les experiences : `python run_experiment.py --list`.
+Executer un ancien script : `python run_experiment.py compare_modeles`.
+Le lanceur fixe la racine du projet comme repertoire courant ; les chemins relatifs historiques
+restent valables. Les anciennes commandes directes des scripts archives sont remplacees
+par ce lanceur. Les experiences historiques sklearn necessitent aussi scikit-learn.

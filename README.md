@@ -20,3 +20,34 @@ désormais `predict_constant.py`. Les autres expériences restent disponibles.
 
 Les tests GitHub utilisent des données synthétiques pour vérifier le logiciel ;
 les scores scientifiques sont mesurés séparément sur le kit fourni.
+
+## Expériences : consulter avant de relancer
+
+[Registre central des essais, scores, hypothèses et commandes](experiments/README.md).
+
+| Essai | Périmètre | Résultat |
+|---|---|---:|
+| Constante | annee2 | 0,105753 |
+| Ridge FTL | annee2 | 0,104479 |
+| Ridge + boosting sélectionné sur 2551 | annee2 | 0,103888 |
+| MLP v1 | annee2 | 0,104612 |
+| GRU v1 | annee2 | 0,119397 |
+| Ensemble GRU résiduel | annee2, reproduit sous Windows en inférence | 0,104287 |
+| Ensemble MLP apparié sans mémoire | annee2 | 0,104263 |
+| FTL / thermique / LT complet | Moyenne de 3 RMSE internes agrégés | 0,136262 / 0,131716 / 0,135725 |
+| Préparation solaire brute | annee1, couverture de grille complète | 16 488 heures ; pas de score prédictif |
+| Dense spécialisé inspiré de la troisième équipe | Deux blocs internes, 2451 et 2851 | **Préparé, résultat à mesurer** |
+
+Le résultat thermique dépend de la graine et de la période. Les scores internes ne se
+comparent pas directement au score annee2. Le dernier essai ne doit pas être présenté
+comme une reproduction exacte de la solution historique.
+
+```bash
+python run_experiment.py --list
+python run_experiment.py dense_specialise --features solaire --seed 42
+```
+
+Les anciens scripts autonomes sont centralisés dans `experiments/scripts/history/`.
+Les résultats sont conservés pour le rapport ; les modules utilisés par le simulateur
+restent à la racine. Mettre à jour ce résumé après chaque essai terminé, sans remplacer
+un ancien score ni omettre un échec.
