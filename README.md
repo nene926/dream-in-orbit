@@ -36,7 +36,7 @@ les scores scientifiques sont mesurés séparément sur le kit fourni.
 | Ensemble MLP apparié sans mémoire | annee2 | 0,104263 |
 | FTL / thermique / LT complet | Moyenne de 3 RMSE internes agrégés | 0,136262 / 0,131716 / 0,135725 |
 | Préparation solaire brute | annee1, couverture de grille complète | 16 488 heures ; pas de score prédictif |
-| Dense spécialisé inspiré de la troisième équipe | Deux blocs internes, 2451 et 2851 | **Préparé, résultat à mesurer** |
+| Dense spécialisé inspiré de la troisième équipe | Deux blocs internes, 2451 et 2851 | 2451 : 0,330400 ; 2851 : 0,162081 (interne) |
 
 Le résultat thermique dépend de la graine et de la période. Les scores internes ne se
 comparent pas directement au score annee2. Le dernier essai ne doit pas être présenté
@@ -51,3 +51,11 @@ Les anciens scripts autonomes sont centralisés dans `experiments/scripts/histor
 Les résultats sont conservés pour le rapport ; les modules utilisés par le simulateur
 restent à la racine. Mettre à jour ce résumé après chaque essai terminé, sans remplacer
 un ancien score ni omettre un échec.
+
+### Candidat dense specialise (11 novembre 2026)
+
+Resultats locaux rapportes par l'utilisateur : architecture inspiree de shelfwise, meilleur RMSE agrege interne 0.330400 sur NPWD2451 et 0.162081 sur NPWD2851. Le premier bloc retient une constante : generalisation non demontree. Voir [le registre](experiments/README.md) pour les scores et commandes.
+
+`python run_experiment.py finaliser_dense` cree `models/world_dense` depuis le modele actuel sans ecraser celui-ci. `predict.py --model_dir models/world_dense` utilise ce candidat. Score externe encore non mesure.
+
+Reentrainement complet en une commande : `python train.py --dense --train_dir data/annee1 --out_dir models/world_dense_retrained`. Ce chemin reentraine aussi le world model de reference. Il est plus long que le refit des seuls specialistes.

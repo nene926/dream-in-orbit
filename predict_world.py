@@ -27,10 +27,17 @@ def predict(test_dir,out,model_dir='models/world_model',uncertainty_out=None):
     cols=[c for c in frames[0] if c.startswith('NPWD')]
     predictions=np.stack([f[cols].to_numpy() for f in frames])
     result=frames[0].copy();result[cols]=predictions.mean(0)
+    spread=frames[0].copy();spread[cols]=predictions.std(0)
+    if manifest.get('specialists'):
+        from dense_candidate import predict_specialists
+        values=predict_specialists(directory,test_dir,result.ut_ms.to_numpy(),manifest['specialists'])
+        for circuit,(mean,std) in values.items():
+            if circuit not in cols:raise ValueError('Circuit specialiste inconnu.')
+            result[circuit]=mean;spread[circuit]=std
+        print('Specialistes denses : '+', '.join(values),flush=True)
     Path(out).parent.mkdir(parents=True,exist_ok=True)
     result.to_csv(out,index=False)
     if uncertainty_out:
-        spread=frames[0].copy();spread[cols]=predictions.std(0)
         Path(uncertainty_out).parent.mkdir(parents=True,exist_ok=True)
         spread.to_csv(uncertainty_out,index=False)
     print(f'Ensemble : {len(frames)} membres, {len(result)} heures.',flush=True)

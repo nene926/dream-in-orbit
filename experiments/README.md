@@ -47,7 +47,7 @@ aucune valeur manquante sur annee1. Indicateurs non corriges des eclipses, pas d
 predictif. Cette couverture ne prouve pas l'exactitude de la reconstruction thermique.
 Le CSV `data/processed/physique_train.csv` reste local et exclu de GitHub.
 
-## DENSE-01 — prepare, pas encore execute sur le kit
+## DENSE-01 — execute par l’utilisateur, resultats ci-dessous
 
 Commande :
 ```bash
@@ -64,7 +64,7 @@ pendant l'apprentissage et courants negatifs ramenes a zero pour la mesure.
 Courbes train/validation et scores par circuit sauvegardes automatiquement.
 
 Sortie : `dense_specialise/solaire_seed_42/`. Le script refuse d'ecraser une experience
-terminee. Le prochain controle, si utile, sera `--features ftl` avec le meme protocole.
+terminee. Decision du 11 novembre : pas de nouvelle ablation ; passage au candidat fixe.
 Pas d'annee2 a cette etape et aucun remplacement du simulateur final.
 
 Source primaire : [code de shelfwise](https://github.com/shelfwise/Mars-Express-Challenge/blob/master/nn_models_2451_2851.py).
@@ -87,3 +87,26 @@ Executer un ancien script : `python run_experiment.py compare_modeles`.
 Le lanceur fixe la racine du projet comme repertoire courant ; les chemins relatifs historiques
 restent valables. Les anciennes commandes directes des scripts archives sont remplacees
 par ce lanceur. Les experiences historiques sklearn necessitent aussi scikit-learn.
+
+### DENSE-01 — retour utilisateur du 11 novembre 2026
+
+FTL + indicateurs solaires bruts et historiques, graine 42. Aucun score annee2 dans cette experience.
+
+| Circuit | Bloc | Petit | Inspire 3e | Epoque retenue inspire 3e |
+|---|---|---:|---:|---:|
+| NPWD2451 | 60–80 | 0.387284 | 0.387284 | 0 (constante) |
+| NPWD2851 | 60–80 | 0.199268 | 0.199268 | 0 (constante) |
+| NPWD2451 | 80–100 | 0.264869 | 0.261444 | 13 |
+| NPWD2851 | 80–100 | 0.116124 | 0.113301 | 21 |
+
+RMSE agreges par SSE/n : 2451 petit 0.331762 / inspire 0.330400 ; 2851 petit 0.163077 / inspire 0.162081. Les gains sont concentres sur le dernier bloc ; le repli constant du premier bloc masque l'echec des reseaux entraines. Ce classement ne prouve pas la robustesse d'un refit fixe.
+
+Decision : arreter la recherche d'architectures sous contrainte de delai. DENSE-02 est un candidat fixe : inspire_3e, 13/21 epoques, graines 42/43/44, moyenne des predictions ; maintien des 31 autres circuits du world model. Evaluation externe encore A FAIRE par l'utilisateur. Aucun gain global annonce.
+
+```powershell
+.\.venv\Scripts\python.exe run_experiment.py finaliser_dense
+.\.venv\Scripts\python.exe predict.py --test_dir validation/test --out validation/pred_world_dense.csv --model_dir models/world_dense --uncertainty_out validation/spread_world_dense.csv
+.\.venv\Scripts\python.exe evaluate.py --pred validation/pred_world_dense.csv --verite validation/verite_horaire.csv --heures validation/test/heures_a_predire.csv
+```
+
+Les indicateurs solaires sont reconstruits depuis SAAF et LT, avec la meme approximation minute que prepare_physique.py ; les eclipses ne sont pas appliquees. Les historiques concernent le contexte connu, pas les consommations futures. Les specialistes sont des regressions denses sans autoregression ; les 31 autres circuits gardent le GRU autonome. L'ecart-type de trois membres mesure leur desaccord, pas une garantie de couverture probabiliste.
