@@ -1,4 +1,4 @@
-name: Tests baseline neuronale
+name: Tests modeles neuronaux
 on:
   push:
     branches: ['codex/neural-baseline-ci']
@@ -19,7 +19,7 @@ jobs:
           python-version: '3.12'
       - name: Installer les dependances CPU
         run: |
-          python -m pip install numpy pandas
-          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy==2.3.5 pandas==2.2.3
+          python -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
       - name: Tester les contrats sans telemetrie reelle
-        run: python -m unittest discover -s tests -p 'test_neural_ci.py' -v
+        run: python -m unittest discover -s tests -p 'test_*_ci.py' -v
