@@ -101,7 +101,7 @@ FTL + indicateurs solaires bruts et historiques, graine 42. Aucun score annee2 d
 
 RMSE agreges par SSE/n : 2451 petit 0.331762 / inspire 0.330400 ; 2851 petit 0.163077 / inspire 0.162081. Les gains sont concentres sur le dernier bloc ; le repli constant du premier bloc masque l'echec des reseaux entraines. Ce classement ne prouve pas la robustesse d'un refit fixe.
 
-Decision : arreter la recherche d'architectures sous contrainte de delai. DENSE-02 est un candidat fixe : inspire_3e, 13/21 epoques, graines 42/43/44, moyenne des predictions ; maintien des 31 autres circuits du world model. Evaluation externe encore A FAIRE par l'utilisateur. Aucun gain global annonce.
+Decision : arreter la recherche d'architectures sous contrainte de delai. DENSE-02 est un candidat fixe : inspire_3e, 13/21 epoques, graines 42/43/44, moyenne des predictions ; maintien des 31 autres circuits du world model. Evaluation externe effectuee par l'utilisateur : voir DENSE-02 ci-dessous.
 
 ```powershell
 .\.venv\Scripts\python.exe run_experiment.py finaliser_dense
@@ -110,3 +110,14 @@ Decision : arreter la recherche d'architectures sous contrainte de delai. DENSE-
 ```
 
 Les indicateurs solaires sont reconstruits depuis SAAF et LT, avec la meme approximation minute que prepare_physique.py ; les eclipses ne sont pas appliquees. Les historiques concernent le contexte connu, pas les consommations futures. Les specialistes sont des regressions denses sans autoregression ; les 31 autres circuits gardent le GRU autonome. L'ecart-type de trois membres mesure leur desaccord, pas une garantie de couverture probabiliste.
+
+## DENSE-02 — candidat retenu le 12 novembre 2026
+
+Source : console Windows transmise par l'utilisateur, evaluateur officiel ; execution non reproduite par l'assistant.
+RMSE = **0,099301**, 530409 valeurs notees sur 16073 heures, 16319 heures predites.
+Reference GRU : 0,104287 ; baisse relative 4,78 %. Constante : 0,105753 ; baisse 6,10 %.
+Architecture et hyperparametres figes par accord explicite : pas d'agrandissement des reseaux.
+Les poids entraines ne figurent pas encore sur GitHub au controle du 12 novembre.
+La sauvegarde exacte des poids, leur empreinte et le reentrainement complet restent a verifier.
+Annee2 a ete consultee plusieurs fois : il s'agit d'une validation de developpement, pas d'un test independant.
+Le gain global ne permet pas de separer l'apport individuel des deux circuits.

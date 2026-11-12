@@ -1,0 +1,57 @@
+{
+  "candidate": "world_dense",
+  "decision_date": "2026-11-12",
+  "source_commit": "1972cd07097e9ef7d2225e7f9340077b446317a6",
+  "status": "architecture_frozen_weights_pending_upload",
+  "model_directory": "models/world_dense",
+  "base_directory": "models/world_model",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "specialists": {
+    "NPWD2451": {
+      "hidden": [
+        64,
+        128,
+        128,
+        256,
+        256,
+        256
+      ],
+      "dropout": 0.2,
+      "epochs": 13
+    },
+    "NPWD2851": {
+      "hidden": [
+        128,
+        128,
+        128
+      ],
+      "dropout": 0.5,
+      "epochs": 21
+    }
+  },
+  "activation": "PReLU",
+  "optimizer": {
+    "name": "AdamW",
+    "learning_rate": 0.0003,
+    "weight_decay": 0.0001,
+    "batch_size": 128,
+    "gradient_clip_norm": 1
+  },
+  "features": "FTL + solar proxies from SAAF/LT + past context means 2/6/12/24 h; no eclipse correction",
+  "other_circuits": "31 outputs retained from residual GRU ensemble",
+  "score": {
+    "split": "annee2",
+    "rmse": 0.099301,
+    "scored_hours": 16073,
+    "scored_values": 530409,
+    "requested_hours": 16319,
+    "provenance": "user_reported_official_evaluator",
+    "independent_hidden_test": false
+  },
+  "weights_sha256": null,
+  "full_retraining_verified": false
+}

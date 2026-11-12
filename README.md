@@ -1,7 +1,19 @@
 # dream-in-orbit
 Simulation des courants électriques d’un satellite par un world model.
 
-## Prototype neuronal — 11 novembre 2026
+## Candidat retenu — 12 novembre 2026
+
+Architecture figee : ensemble GRU avec specialistes denses sur NPWD2451 et NPWD2851.
+RMSE officiel annee2 rapporte par l'utilisateur : **0,099301**, soit 4,78 % de mieux que
+le GRU precedent et 6,10 % de mieux que la constante. Parametres et statut des poids :
+[fiche du candidat](experiments/candidat_retenu.json).
+
+**Finalisation en cours** : les poids `models/world_dense` sont encore uniquement sur
+le poste de l'utilisateur au dernier controle GitHub. La commande sans `--model_dir`
+utilise encore l'ancien ensemble ; employer explicitement `--model_dir models/world_dense`.
+Le reentrainement complet du candidat reste a verifier. Aucun score de test cache disponible.
+
+## Reference neuronale precedente — 11 novembre 2026
 
 [Installation, protocole, résultats et explications du code](WORLD_MODEL.md).
 
@@ -56,6 +68,6 @@ un ancien score ni omettre un échec.
 
 Resultats locaux rapportes par l'utilisateur : architecture inspiree de shelfwise, meilleur RMSE agrege interne 0.330400 sur NPWD2451 et 0.162081 sur NPWD2851. Le premier bloc retient une constante : generalisation non demontree. Voir [le registre](experiments/README.md) pour les scores et commandes.
 
-`python run_experiment.py finaliser_dense` cree `models/world_dense` depuis le modele actuel sans ecraser celui-ci. `predict.py --model_dir models/world_dense` utilise ce candidat. Score externe encore non mesure.
+`python run_experiment.py finaliser_dense` cree `models/world_dense` depuis le modele actuel sans ecraser celui-ci. `predict.py --model_dir models/world_dense` utilise ce candidat. Score annee2 rapporte par l'utilisateur : **0,099301** (530 409 valeurs sur 16 073 heures).
 
 Reentrainement complet en une commande : `python train.py --dense --train_dir data/annee1 --out_dir models/world_dense_retrained`. Ce chemin reentraine aussi le world model de reference. Il est plus long que le refit des seuls specialistes.
