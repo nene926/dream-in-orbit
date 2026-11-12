@@ -121,3 +121,7 @@ Les poids entraines ne figurent pas encore sur GitHub au controle du 12 novembre
 La sauvegarde exacte des poids, leur empreinte et le reentrainement complet restent a verifier.
 Annee2 a ete consultee plusieurs fois : il s'agit d'une validation de developpement, pas d'un test independant.
 Le gain global ne permet pas de separer l'apport individuel des deux circuits.
+
+## RECHERCHE-01 — thermique et commandes
+
+Execute par l'assistant sur le kit local, graine 42. Internes 0,095730 / 0,064166 ; refit 30 epoques ; officiel annee2 **0,106702** sur 530409 valeurs. Echec externe, +7,45 % de RMSE vs candidat. Aucun changement au modele retenu. [Protocole et sources](RECHERCHE_THERMIQUE.md). Resultats et empreinte du modele dans `recherche_thermique_dmop/`. Les poids de cet essai rejete restent locaux ; code et protocole permettent sa regeneration.

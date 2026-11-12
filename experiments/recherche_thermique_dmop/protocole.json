@@ -1,0 +1,25 @@
+{
+  "train_dir": "data/annee1",
+  "out_dir": "experiments/recherche_thermique_dmop",
+  "test_dir": "validation/test",
+  "seed": 42,
+  "selected_epochs": 30,
+  "internal": [
+    {
+      "bloc": 0.6,
+      "epoch": 46,
+      "rmse": 0.09572957616073222,
+      "sse": 944.145898392633,
+      "n": 103026
+    },
+    {
+      "bloc": 0.8,
+      "epoch": 30,
+      "rmse": 0.06416572826799023,
+      "sse": 424.31870766900624,
+      "n": 103059
+    }
+  ],
+  "baseline_external": 0.099301,
+  "target_30pct": 0.0695107
+}

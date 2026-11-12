@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-12",
+  "execution": "assistant CPU, kit local uniquement",
+  "torch": "2.15.0+cpu",
+  "rmse_officiel_arrondi": 0.106702,
+  "rmse_recalcule": 0.10670172201115591,
+  "scored_values": 530409,
+  "scored_hours": 16073,
+  "reference": 0.099301,
+  "gain_pct": -7.452817203407736,
+  "target_30pct": 0.0695107,
+  "target_reached": false,
+  "model_sha256": "755b050c897ec55748b4bc39c4378c707698a4024b9be07c42d33cb9be89f5e2",
+  "conclusion": "Rejete : gain interne non transfere a annee2. Aucun remplacement du candidat."
+}

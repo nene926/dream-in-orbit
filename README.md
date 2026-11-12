@@ -71,3 +71,7 @@ Resultats locaux rapportes par l'utilisateur : architecture inspiree de shelfwis
 `python run_experiment.py finaliser_dense` cree `models/world_dense` depuis le modele actuel sans ecraser celui-ci. `predict.py --model_dir models/world_dense` utilise ce candidat. Score annee2 rapporte par l'utilisateur : **0,099301** (530 409 valeurs sur 16 073 heures).
 
 Reentrainement complet en une commande : `python train.py --dense --train_dir data/annee1 --out_dir models/world_dense_retrained`. Ce chemin reentraine aussi le world model de reference. Il est plus long que le refit des seuls specialistes.
+
+### Recherche supplementaire — 12 novembre 2026
+
+Essai neuronal FTL + solaire + commandes DMOP + ombre : RMSE officiel **0,106702**, moins bon que 0,099301 (degradation 7,45 %). Objectif de baisse de 30 % non atteint. Candidat conserve. [Sources, protocole et echec documente](experiments/RECHERCHE_THERMIQUE.md).
