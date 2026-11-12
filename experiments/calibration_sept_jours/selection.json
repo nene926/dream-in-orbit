@@ -1,0 +1,10 @@
+{
+  "selected": "biais_entier",
+  "rule": "min SSE/n global sur deux blocs internes, aucune selection annee2",
+  "kinds": [
+    "aucune",
+    "biais_demi",
+    "biais_entier",
+    "affine_reg"
+  ]
+}

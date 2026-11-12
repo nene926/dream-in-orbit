@@ -125,3 +125,7 @@ Le gain global ne permet pas de separer l'apport individuel des deux circuits.
 ## RECHERCHE-01 — thermique et commandes
 
 Execute par l'assistant sur le kit local, graine 42. Internes 0,095730 / 0,064166 ; refit 30 epoques ; officiel annee2 **0,106702** sur 530409 valeurs. Echec externe, +7,45 % de RMSE vs candidat. Aucun changement au modele retenu. [Protocole et sources](RECHERCHE_THERMIQUE.md). Resultats et empreinte du modele dans `recherche_thermique_dmop/`. Les poids de cet essai rejete restent locaux ; code et protocole permettent sa regeneration.
+
+## CALIBRATION-01 et ENSEMBLE-01 — 12 novembre 2026
+
+Calibration selectionnee sur les deux blocs internes : biais entier des sept jours initiaux. Nouveau MLP calibre seul 0,105460 ; reference reentrainee Linux 0,099298 ; moyenne 50/50 fixee avant evaluation **0,092041**. Meme evaluateur, 530409 cellules. Execute par l'assistant sur le kit local ; reproduction utilisateur en attente. Les poids precedents sont conserves. [Details et limites](ENSEMBLE_DIVERSIFIE.md). Ne pas confondre cette amelioration de 7,31 % avec l'objectif de 30 % non atteint.

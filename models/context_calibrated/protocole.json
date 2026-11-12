@@ -1,0 +1,15 @@
+{
+  "seed": 42,
+  "epochs": 30,
+  "architecture": [
+    128,
+    128
+  ],
+  "activation": "SiLU",
+  "dropout": 0.1,
+  "learning_rate": 0.0003,
+  "weight_decay": 0.001,
+  "batch_size": 256,
+  "calibration": "biais_entier, power_init uniquement",
+  "sha256": "755b050c897ec55748b4bc39c4378c707698a4024b9be07c42d33cb9be89f5e2"
+}

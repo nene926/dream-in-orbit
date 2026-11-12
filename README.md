@@ -75,3 +75,7 @@ Reentrainement complet en une commande : `python train.py --dense --train_dir da
 ### Recherche supplementaire — 12 novembre 2026
 
 Essai neuronal FTL + solaire + commandes DMOP + ombre : RMSE officiel **0,106702**, moins bon que 0,099301 (degradation 7,45 %). Objectif de baisse de 30 % non atteint. Candidat conserve. [Sources, protocole et echec documente](experiments/RECHERCHE_THERMIQUE.md).
+
+### Nouveau candidat diversifie — 12 novembre 2026
+
+**RMSE officiel mesure par l'assistant : 0,092041** (530409 valeurs), contre 0,099301 rapporte sous Windows pour le candidat precedent. Moyenne fixe 50/50 du candidat et d'un MLP DMOP/solaire/ombre calibre sur power_init. Gain 7,31 %, pas 30 %. Poids de la nouvelle branche inclus ; reproduction Windows et integration officielle encore a faire. [Methode, commandes, limites](experiments/ENSEMBLE_DIVERSIFIE.md). Aucun ancien poids remplace.

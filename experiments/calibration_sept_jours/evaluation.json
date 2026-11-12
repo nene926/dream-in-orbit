@@ -1,0 +1,27 @@
+{
+  "reference_windows_reported": 0.099301,
+  "models": [
+    {
+      "model": "reference_reproduite",
+      "rmse": 0.0992979398475939,
+      "scored_values": 530409,
+      "scored_hours": 16073
+    },
+    {
+      "model": "contexte_calibre",
+      "rmse": 0.1054595413093208,
+      "scored_values": 530409,
+      "scored_hours": 16073
+    },
+    {
+      "model": "ensemble_50_50",
+      "rmse": 0.09204131336799146,
+      "scored_values": 530409,
+      "scored_hours": 16073
+    }
+  ],
+  "relative_improvement_vs_windows_pct": 7.310789047450217,
+  "selection": "Calibration biais entier selectionnee sur deux blocs internes ; moyenne 50/50 fixee avant son evaluation externe.",
+  "hidden_test": false,
+  "windows_reproduction_pending": true
+}
