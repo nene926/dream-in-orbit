@@ -65,3 +65,20 @@ assemblees avec un ecart maximal de 4,44e-16. Scores detailles, selection intern
 se trouvent dans calibration_sept_jours/. Empreinte des poids dans
 models/context_calibrated/protocole.json. Les checkpoints internes et gros CSV restent locaux
 et sont regenerables avec le script calibration_sept_jours.
+
+## Extension a trois graines — 13 novembre 2026
+
+Meme architecture, memes 30 epoques, memes entrees. Graines 42/43/44 predefinies, aucune graine exclue. La graine 42 reutilise explicitement les poids precedents, 43/44 ont ete entrainees sur annee1 uniquement. Calibration par membre sur power_init puis moyenne uniforme ; toujours 50/50 avec world_dense. Score officiel : **0,09130806464096959**, sur les memes 530409 valeurs. Amelioration supplementaire 0,80 %, non preuve de significativite statistique. Dix tests techniques passent, dont moyenne de tous les membres et conservation de l'ordre des heures. La variante precedente reste disponible.
+
+Commandes Windows apres Pull origin :
+```powershell
+.\.venv\Scripts\python.exe run_experiment.py ensemble_diversifie --context_model models/context_ensemble/ensemble.json --out validation/pred_diversifie_3graines.csv
+.\.venv\Scripts\python.exe evaluate.py --pred validation/pred_diversifie_3graines.csv --verite validation/verite_horaire.csv --heures validation/test/heures_a_predire.csv
+```
+
+Reentrainement des trois nouveaux MLP en une commande, sans reutiliser de poids :
+```bash
+python train_context_ensemble.py --train_dir data/annee1 --out_dir models/context_ensemble_retrained
+```
+
+Ce dernier script reentraine la branche de contexte uniquement. Il ne remplace pas encore la commande de reentrainement global du livrable. Les anciens poids restent conserves. Les empreintes figurent dans `calibration_sept_jours/evaluation_3_graines.json`.

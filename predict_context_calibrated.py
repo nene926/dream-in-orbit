@@ -1,5 +1,5 @@
 """Inference du MLP de recherche avec calibration sur les sept jours autorises."""
-import argparse
+import argparse,json,tempfile
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -9,7 +9,7 @@ from experiments.scripts.recherche_thermique_dmop import enrichir,infer
 from experiments.scripts.calibration_sept_jours import calibrer
 
 
-def predict(test_dir,out,model='models/context_calibrated/model.pt'):
+def predict_one(test_dir,out,model='models/context_calibrated/model.pt'):
     directory=Path(test_dir);ck=torch.load(model,map_location='cpu',weights_only=True)
     raw=pd.read_csv(directory/'power_init.csv')
     if raw.empty:raise ValueError('Initialisation vide')
@@ -27,6 +27,24 @@ def predict(test_dir,out,model='models/context_calibrated/model.pt'):
     frame=pd.DataFrame(output,columns=ck['targets']);frame.insert(0,'ut_ms',requested)
     Path(out).parent.mkdir(parents=True,exist_ok=True);frame.to_csv(out,index=False)
     return frame
+
+def predict(test_dir,out,model='models/context_calibrated/model.pt'):
+    path=Path(model)
+    if path.suffix!='.json':return predict_one(test_dir,out,path)
+    manifest=json.loads(path.read_text());members=manifest['members']
+    if not members:raise ValueError('Ensemble contexte vide')
+    frames=[]
+    with tempfile.TemporaryDirectory() as tmp:
+        for i,member in enumerate(members):
+            frame=predict_one(test_dir,Path(tmp)/f'{i}.csv',path.parent/member)
+            if frames and (list(frame)!=list(frames[0]) or not frame.ut_ms.equals(frames[0].ut_ms)):raise ValueError('Membres contexte desalignees')
+            frames.append(frame)
+    cols=[c for c in frames[0] if c.startswith('NPWD')]
+    result=frames[0].copy();result[cols]=np.mean([f[cols].to_numpy() for f in frames],axis=0)
+    Path(out).parent.mkdir(parents=True,exist_ok=True);result.to_csv(out,index=False)
+    print(f'Contexte calibre : {len(frames)} membres.',flush=True)
+    return result
+
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--test_dir',required=True);p.add_argument('--out',required=True);p.add_argument('--model',default='models/context_calibrated/model.pt')

@@ -79,3 +79,7 @@ Essai neuronal FTL + solaire + commandes DMOP + ombre : RMSE officiel **0,106702
 ### Nouveau candidat diversifie — 12 novembre 2026
 
 **RMSE officiel mesure par l'assistant : 0,092041** (530409 valeurs), contre 0,099301 rapporte sous Windows pour le candidat precedent. Moyenne fixe 50/50 du candidat et d'un MLP DMOP/solaire/ombre calibre sur power_init. Gain 7,31 %, pas 30 %. Poids de la nouvelle branche inclus ; reproduction Windows et integration officielle encore a faire. [Methode, commandes, limites](experiments/ENSEMBLE_DIVERSIFIE.md). Aucun ancien poids remplace.
+
+### Verification avec trois graines — 13 novembre 2026
+
+Nouveau meilleur RMSE de developpement mesure : **0,091308**. Branche de contexte moyenne sur les graines 42/43/44, 30 epoques chacune, calibration individuelle sur les sept jours autorises ; melange global toujours fixe a 50/50. Gain 0,80 % vs 0,092041 et 8,05 % vs 0,099301. Poids disponibles dans `models/context_ensemble/`. Dix tests techniques passent ; reproduction Windows en attente. Cette mesure ne demontre pas la generalisation au test cache.

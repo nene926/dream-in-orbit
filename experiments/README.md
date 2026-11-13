@@ -129,3 +129,7 @@ Execute par l'assistant sur le kit local, graine 42. Internes 0,095730 / 0,06416
 ## CALIBRATION-01 et ENSEMBLE-01 — 12 novembre 2026
 
 Calibration selectionnee sur les deux blocs internes : biais entier des sept jours initiaux. Nouveau MLP calibre seul 0,105460 ; reference reentrainee Linux 0,099298 ; moyenne 50/50 fixee avant evaluation **0,092041**. Meme evaluateur, 530409 cellules. Execute par l'assistant sur le kit local ; reproduction utilisateur en attente. Les poids precedents sont conserves. [Details et limites](ENSEMBLE_DIVERSIFIE.md). Ne pas confondre cette amelioration de 7,31 % avec l'objectif de 30 % non atteint.
+
+## ENSEMBLE-02 — verification trois graines, consignee le 13 novembre 2026
+
+Parametres inchanges, graines 42/43/44 fixees avant le test, aucune selection individuelle. Chaque MLP est calibre sur power_init, puis leurs predictions sont moyennees. Melange fixe 50/50 avec world_dense. RMSE officiel **0,091308**, 530409 valeurs sur 16073 heures. Baisse 0,80 % vs ensemble avec une seule graine et 8,05 % vs candidat Windows 0,099301. Dix tests techniques passent. Poids et empreintes sauvegardes ; Windows et test cache non verifies. Ne pas presenter ce seul essai comme preuve de robustesse a toutes les initialisations ou periodes.
