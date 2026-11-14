@@ -88,3 +88,7 @@ Les variantes historiques d'entrainement restent accessibles avec --variant worl
 
 Restent a finaliser : reproduction sur le poste Windows, rapport d'ablation et fiches des donnees,
 demonstration visuelle et soutenance. Le bonus pilote est secondaire.
+
+### Derniers essais du 14 novembre
+
+Calibration conditionnee au planning : RMSE 0,091304, rejetee face a 0,091278. Moyenne des poids sur les dix dernieres epoques : degradation sur les deux blocs internes et les trois graines, donc aucun nouveau test sur annee2 pour cette piste. Poids livres inchanges. [Protocoles et resultats](experiments/README.md).

@@ -137,3 +137,26 @@ Parametres inchanges, graines 42/43/44 fixees avant le test, aucune selection in
 ## LIVRAISON-01 — 14 novembre 2026
 
 Interface officielle integree, poids autonomes dans models/final, reentrainement complet en une commande. Onze tests techniques passent. Deux reentrainements complets consecutifs ont des parametres et pretraitements identiques sur les 15 checkpoints dans l'environnement Linux de verification. Le premier est livre : RMSE officiel 0,09127825323119007. Les anciens poids donnaient 0,0913080645662246 ; cause exacte de l'ecart historique non isolee, pas de promesse d'identite entre environnements. L'interface de livraison reproduit exactement les predictions du reentrainement retenu. [Details et empreintes](delivery_checks.json), [guide de livraison](../DELIVERY.md). Windows reste a verifier. Aucun changement d'architecture ni selection supplementaire sur annee2.
+
+## DERNIERS-ESSAIS-01 — 14 novembre 2026
+
+Deux pistes rejetees ; livraison inchangee : **0,09127825323119007**, soit 13,69 % de RMSE en moins vs baseline 0,105753. Objectif -20 % : 0,0846024, non atteint.
+
+| Essai | Bloc 60-80 % | Bloc 80-100 % | Decision |
+|---|---:|---:|---|
+| Biais constant contexte | 0,094409 | 0,063604 | Reference calibration |
+| Biais conditionne au planning, regularisation 24 | 0,094275 | 0,063489 | Controle externe 0,091304 : rejet |
+| Derniere epoque, ensemble 3 graines | 0,095430 | 0,062580 | Reference moyenne des poids |
+| Moyenne epoques 21-30, ensemble 3 graines | 0,096658 | 0,062900 | Rejet interne |
+
+Calibration : correction des residus initiaux selon les modes FTL/communications, avec pente regularisee vers zero. Apprentissage sur les sept jours autorises uniquement. Deux forces fixees (24, 168), choix 24 sur annee1. Controle externe unique : 0,0913044679813966, moins bon que la livraison.
+
+Moyenne des poids : AdamW et architecture inchanges, 30 epoques fixes, moyenne 21-30, graines 42/43/44 sans selection. Les six comparaisons individuelles se degradent aussi. Aucun test sur annee2 pour cette piste.
+
+Regle fixee avant chaque essai : ameliorer chacun des deux blocs internes. Pas de nouvelle recherche de parametres apres resultat. Cela limite la selection opportuniste sans prouver l'absence de surapprentissage : les blocs et annee2 ont deja ete consultes pendant le developpement. Le test cache reste necessaire.
+
+Scripts via run_experiment.py : calibration_regimes_finale, evaluer_calibration_regimes, moyenne_poids_interne. Les deux premiers reutilisent les checkpoints internes de calibration_sept_jours ; le controle externe reutilise validation/pred_release.csv pour isoler la correction. Les checkpoints intermediaires et predictions ne sont pas versionnes. moyenne_poids_interne reentraine ses six reseaux depuis annee1. Les sorties existantes sont preservees.
+
+Inspiration : [Izmailov et al., 2018](https://proceedings.mlr.press/r16/izmailov18a.html). Notre moyenne tardive avec AdamW ne reproduit pas exactement le protocole SWA de cet article.
+
+[Calibration interne](calibration_regimes_finale/resultats.csv), [controle externe](calibration_regimes_finale/evaluation.json), [moyenne des poids](moyenne_poids_interne/resultats.csv). Empreintes verifiees : tous les poids et manifestes de models/final sont inchanges.
