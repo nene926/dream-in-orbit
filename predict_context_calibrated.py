@@ -28,9 +28,11 @@ def predict_one(test_dir,out,model='models/context_calibrated/model.pt'):
     Path(out).parent.mkdir(parents=True,exist_ok=True);frame.to_csv(out,index=False)
     return frame
 
-def predict(test_dir,out,model='models/context_calibrated/model.pt'):
+def predict(test_dir,out,model='models/context_calibrated/model.pt',uncertainty_out=None):
     path=Path(model)
-    if path.suffix!='.json':return predict_one(test_dir,out,path)
+    if path.suffix!='.json':
+        if uncertainty_out:raise ValueError('Dispersion non disponible pour un seul modele.')
+        return predict_one(test_dir,out,path)
     manifest=json.loads(path.read_text());members=manifest['members']
     if not members:raise ValueError('Ensemble contexte vide')
     frames=[]
@@ -42,6 +44,9 @@ def predict(test_dir,out,model='models/context_calibrated/model.pt'):
     cols=[c for c in frames[0] if c.startswith('NPWD')]
     result=frames[0].copy();result[cols]=np.mean([f[cols].to_numpy() for f in frames],axis=0)
     Path(out).parent.mkdir(parents=True,exist_ok=True);result.to_csv(out,index=False)
+    if uncertainty_out:
+        spread=result.copy();spread[cols]=np.std([f[cols].to_numpy() for f in frames],axis=0)
+        Path(uncertainty_out).parent.mkdir(parents=True,exist_ok=True);spread.to_csv(uncertainty_out,index=False)
     print(f'Contexte calibre : {len(frames)} membres.',flush=True)
     return result
 

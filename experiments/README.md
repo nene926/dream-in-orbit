@@ -133,3 +133,7 @@ Calibration selectionnee sur les deux blocs internes : biais entier des sept jou
 ## ENSEMBLE-02 — verification trois graines, consignee le 13 novembre 2026
 
 Parametres inchanges, graines 42/43/44 fixees avant le test, aucune selection individuelle. Chaque MLP est calibre sur power_init, puis leurs predictions sont moyennees. Melange fixe 50/50 avec world_dense. RMSE officiel **0,091308**, 530409 valeurs sur 16073 heures. Baisse 0,80 % vs ensemble avec une seule graine et 8,05 % vs candidat Windows 0,099301. Dix tests techniques passent. Poids et empreintes sauvegardes ; Windows et test cache non verifies. Ne pas presenter ce seul essai comme preuve de robustesse a toutes les initialisations ou periodes.
+
+## LIVRAISON-01 — 14 novembre 2026
+
+Interface officielle integree, poids autonomes dans models/final, reentrainement complet en une commande. Onze tests techniques passent. Deux reentrainements complets consecutifs ont des parametres et pretraitements identiques sur les 15 checkpoints dans l'environnement Linux de verification. Le premier est livre : RMSE officiel 0,09127825323119007. Les anciens poids donnaient 0,0913080645662246 ; cause exacte de l'ecart historique non isolee, pas de promesse d'identite entre environnements. L'interface de livraison reproduit exactement les predictions du reentrainement retenu. [Details et empreintes](delivery_checks.json), [guide de livraison](../DELIVERY.md). Windows reste a verifier. Aucun changement d'architecture ni selection supplementaire sur annee2.

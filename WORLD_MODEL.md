@@ -1,3 +1,5 @@
+> Document historique du prototype GRU du 11 novembre. Pour la livraison actuelle, utiliser [DELIVERY.md](DELIVERY.md). Les commandes ci-dessous concernent la variante historique.
+
 # Dream in Orbit — prototype recurrent reproductible
 
 ## Resultat du 11 novembre 2026
@@ -36,11 +38,11 @@ Les petits checkpoints de l'ensemble sont inclus dans `models/world_model/`.
 
 ```bash
 # Selection interne et reentrainement complet depuis le kit en une commande
-python train.py --train_dir data/annee1
+python train.py --variant world --train_dir data/annee1 --out_dir models/world_model_retrained
 
 # Evaluation au format officiel
 python make_validation.py --annee data/annee2 --out validation
-python predict.py --test_dir validation/test --out validation/pred_world.csv --uncertainty_out validation/spread_world.csv
+python predict.py --model_dir models/world_model --test_dir validation/test --out validation/pred_world.csv --uncertainty_out validation/spread_world.csv
 python evaluate.py --pred validation/pred_world.csv --verite validation/verite_horaire.csv --heures validation/test/heures_a_predire.csv
 ```
 
