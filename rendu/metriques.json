@@ -1,0 +1,11 @@
+{
+  "rmse": 0.09127825323119007,
+  "baseline": 0.105753,
+  "gain_rmse_pct": 13.687315507654564,
+  "heures_demandees": 16319,
+  "heures_notees": 16073,
+  "cellules_notees": 530409,
+  "unite": "courant, unites du kit",
+  "validation": "annee2 utilisee pendant le developpement, pas un test independant",
+  "windows_verifie": false
+}

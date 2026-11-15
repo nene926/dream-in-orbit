@@ -86,9 +86,19 @@ Le petit ecart n'est pas un nouveau gain architectural.
 dans experiments/scripts/history. La baseline constante utilise predict_constant.py.
 Les variantes historiques d'entrainement restent accessibles avec --variant world ou --variant dense.
 
-Restent a finaliser : reproduction sur le poste Windows, rapport d'ablation et fiches des donnees,
-demonstration visuelle et soutenance. Le bonus pilote est secondaire.
+Rendu documentaire et demo prepares le 15 novembre : voir ci-dessous. Restent la verification Windows et la preparation personnelle de la soutenance. Le bonus pilote n'est pas realise.
 
 ### Derniers essais du 14 novembre
 
 Calibration conditionnee au planning : RMSE 0,091304, rejetee face a 0,091278. Moyenne des poids sur les dix dernieres epoques : degradation sur les deux blocs internes et les trois graines, donc aucun nouveau test sur annee2 pour cette piste. Poids livres inchanges. [Protocoles et resultats](experiments/README.md).
+
+## Rendu du 15 novembre 2026
+
+- [Guide de remise et commandes](rendu/LIRE_AVANT_REMISE.md)
+- [Rapport d'ablation de deux pages](rendu/rapport_ablation.pdf)
+- [Demo autonome a ouvrir dans un navigateur](rendu/demo.html)
+- [Fiches des donnees](rendu/FICHES_DONNEES.md)
+- [Trame de soutenance et questions](rendu/SOUTENANCE.md)
+- [Erreurs par circuit](rendu/erreurs_circuits.csv) et [par horizon](rendu/erreur_par_horizon.csv)
+
+Le rendu utilise la prediction finale a 0,091278. Les 12 graphiques de comparaison montrent trois circuits a J0/J180/J365/J600, sans selection des meilleures fenetres. La dispersion n'est pas un intervalle de confiance calibre. Regeneration : `python build_rendu.py --pred validation/pred_final.csv --spread validation/spread_final.csv` (matplotlib et reportlab necessaires pour les documents, pas pour l'inference). Aucun poids modifie.
