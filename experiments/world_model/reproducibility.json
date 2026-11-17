@@ -1,0 +1,24 @@
+{
+  "command": "python train.py --out_dir models/world_reproduction",
+  "python": "3.12.14",
+  "torch": "2.15.0+cpu",
+  "numpy": "2.3.5",
+  "pandas": "2.2.3",
+  "members": [
+    {
+      "seed": 42,
+      "weights_identical": true,
+      "sha256": "9b8193e70ac7c21e1f68ec3e88b98573b1bd2eca43a75e224211fc20334aed53"
+    },
+    {
+      "seed": 43,
+      "weights_identical": true,
+      "sha256": "212677dd56eee428728a6c8e909f2eaf4786aefef37c702537788e5b9c30673e"
+    },
+    {
+      "seed": 44,
+      "weights_identical": true,
+      "sha256": "003b0d06eae882de3e3054abdd1ba6f87fc90a2e2cb4f9ae262078553a83d3da"
+    }
+  ]
+}

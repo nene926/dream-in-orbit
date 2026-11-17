@@ -1,0 +1,31 @@
+{
+  "members": [
+    "seed_42/model.pt",
+    "seed_43/model.pt",
+    "seed_44/model.pt"
+  ],
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "selection": {
+    "base_epoch": 5,
+    "residual_epoch": 3,
+    "horizon": 168,
+    "rule": "parametres figes de la selection annee1"
+  },
+  "specialists": {
+    "NPWD2451": [
+      "dense_NPWD2451_42.pt",
+      "dense_NPWD2451_43.pt",
+      "dense_NPWD2451_44.pt"
+    ],
+    "NPWD2851": [
+      "dense_NPWD2851_42.pt",
+      "dense_NPWD2851_43.pt",
+      "dense_NPWD2851_44.pt"
+    ]
+  },
+  "dense_protocol": "Architecture inspire_3e ; 2451:13 epoques, 2851:21 ; graines 42/43/44 ; pas de selection annee2."
+}

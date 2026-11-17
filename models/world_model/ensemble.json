@@ -1,0 +1,49 @@
+{
+  "members": [
+    "seed_42/model.pt",
+    "seed_43/model.pt",
+    "seed_44/model.pt"
+  ],
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "selection": {
+    "selected": "residual_168h",
+    "scores": [
+      {
+        "candidate": "residual_168h",
+        "sse": 3722.7733529402294,
+        "n": 206085,
+        "rmse": 0.13440335414474644
+      },
+      {
+        "candidate": "residual_24h",
+        "sse": 3747.9713069863656,
+        "n": 206085,
+        "rmse": 0.13485744814260345
+      },
+      {
+        "candidate": "mlp_positive",
+        "sse": 3835.439927390077,
+        "n": 206085,
+        "rmse": 0.13642199655532067
+      }
+    ],
+    "base_epoch": 5,
+    "residual_epoch": 3,
+    "seed": 42,
+    "amplitude_std": 0.5,
+    "context": "ftl",
+    "horizons": [
+      24,
+      168
+    ],
+    "max_epochs": 20,
+    "base_max_epochs": 60,
+    "epoch_refit_rule": "Utiliser les epoques selectionnees sur le dernier bloc 80-100%.",
+    "limitation": "Deux blocs et une graine ; selection interne optimiste ; test externe requis."
+  },
+  "uncertainty": "Ecart-type entre trois predictions, non calibre ; pas un intervalle de confiance."
+}

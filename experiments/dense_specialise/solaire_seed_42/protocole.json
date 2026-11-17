@@ -1,0 +1,8 @@
+{
+  "train_dir": "data/annee1",
+  "physics": "data/processed/physique_train.csv",
+  "features": "solaire",
+  "seed": 42,
+  "max_epochs": 80,
+  "out_dir": null
+}

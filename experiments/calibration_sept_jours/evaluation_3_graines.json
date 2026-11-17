@@ -1,0 +1,23 @@
+{
+  "recorded_date": "2026-11-13",
+  "rmse": 0.09130806464096959,
+  "scored_values": 530409,
+  "scored_hours": 16073,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "epochs": 30,
+  "world_weight": 0.5,
+  "context_weight": 0.5,
+  "gain_vs_099301_pct": 8.049199261870887,
+  "gain_vs_092041_pct": 0.7966517427779984,
+  "windows_verified": false,
+  "hidden_test": false,
+  "model_hashes": {
+    "models/context_ensemble/seed_44.pt": "4bf7803a8c21a57121cd60f833db8c6e8834d1cdbd5a0eb526a22262a4770920",
+    "models/context_ensemble/seed_43.pt": "251713b95c08198be1fafa9e49cffbe4d7e007890a21765627a3ea9a56f43fbd",
+    "models/context_ensemble/seed_42.pt": "755b050c897ec55748b4bc39c4378c707698a4024b9be07c42d33cb9be89f5e2"
+  }
+}

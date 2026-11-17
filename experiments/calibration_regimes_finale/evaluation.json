@@ -1,0 +1,8 @@
+{
+  "rmse": 0.0913044679813966,
+  "reference": 0.09127825323119007,
+  "retained": false,
+  "reason": "Degradation externe, aucun changement du modele final",
+  "n": 530409,
+  "improvement_from_initial_pct": 13.687315507654564
+}

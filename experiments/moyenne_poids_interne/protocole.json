@@ -1,0 +1,15 @@
+{
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "epochs": 30,
+  "average_epochs": [
+    21,
+    30
+  ],
+  "gate": "Ameliorer les deux blocs sur la moyenne des predictions des trois graines",
+  "data": "annee1 uniquement",
+  "limitation": "Blocs de developpement deja consultes, pas un test independant"
+}

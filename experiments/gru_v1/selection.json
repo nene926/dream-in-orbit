@@ -1,0 +1,12 @@
+{
+  "best_epoch": 7,
+  "internal_rollout_rmse": 0.10425408184528351,
+  "cutoff_ut_ms": 1266861600000,
+  "warmup_hours": 24,
+  "training_rollout_hours": 24,
+  "validation_init_hours": 168,
+  "validation_scoring_start": 169,
+  "seed": 42,
+  "seconds": 12.134187683999926,
+  "limitation": "GRU FTL seul ; sorties softplus ; une graine et une coupure ; pas de test cache."
+}
