@@ -1,61 +1,104 @@
-# dream-in-orbit
-Simulation des courants électriques d’un satellite par un world model.
+# Dream in Orbit
 
-## Prototype neuronal — 11 novembre 2026
+Simulation horaire des courants de 33 circuits a partir du planning et des sept jours initiaux.
 
-[Installation, protocole, résultats et explications du code](WORLD_MODEL.md).
+## Livraison candidate — 14 novembre 2026
 
-La branche de travail propose un ensemble de trois GRU résiduels : RMSE de
-validation **0,104287**. L’ablation des trois MLP appariés sans mémoire obtient
-**0,104263** : la mémoire n’a pas encore démontré de gain externe.
+**RMSE officiel de validation : 0,091278**, sur 530409 valeurs et 16073 heures notees.
+Les 16319 heures demandees sont predites. Score mesure sur annee2 par l'assistant,
+pas sur le test cache. Annee2 a ete consultee plusieurs fois pendant le developpement.
+
+La version combine a parts egales :
+- un ensemble de trois GRU residuels, avec specialistes denses sur 2451 et 2851 ;
+- trois MLP utilisant planning, Soleil, commandes et evenements, calibres sur les sept jours initiaux.
+
+Les poids sont inclus dans **models/final/**, un dossier autonome.
+Les anciennes versions sont conservees. Aucun entrainement n'est necessaire pour predire.
+
+## Installer et predire
+
+Environnement de verification : Python 3.12.14, PyTorch 2.15.0+cpu,
+NumPy 2.3.5, pandas 2.2.3, CPU Linux.
 
 ```bash
-python train.py --train_dir data/annee1
+python -m pip install -r requirements-world.txt
+python -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
 python predict.py --test_dir DOSSIER --out predictions.csv
 ```
 
-Les poids sont dans `models/world_model/`. Installation préalable et détail du
-kit dans [WORLD_MODEL.md](WORLD_MODEL.md). L’ancienne baseline constante utilise
-désormais `predict_constant.py`. Les autres expériences restent disponibles.
+Pour la demonstration, ajouter `--uncertainty_out dispersion.csv`.
+Cette dispersion est un desaccord entre modeles, pas un intervalle de confiance calibre.
 
-Les tests GitHub utilisent des données synthétiques pour vérifier le logiciel ;
-les scores scientifiques sont mesurés séparément sur le kit fourni.
+## Reentrainer tout en une commande
 
-## Expériences : consulter avant de relancer
-
-[Registre central des essais, scores, hypothèses et commandes](experiments/README.md).
-
-| Essai | Périmètre | Résultat |
-|---|---|---:|
-| Constante | annee2 | 0,105753 |
-| Ridge FTL | annee2 | 0,104479 |
-| Ridge + boosting sélectionné sur 2551 | annee2 | 0,103888 |
-| MLP v1 | annee2 | 0,104612 |
-| GRU v1 | annee2 | 0,119397 |
-| Ensemble GRU résiduel | annee2, reproduit sous Windows en inférence | 0,104287 |
-| Ensemble MLP apparié sans mémoire | annee2 | 0,104263 |
-| FTL / thermique / LT complet | Moyenne de 3 RMSE internes agrégés | 0,136262 / 0,131716 / 0,135725 |
-| Préparation solaire brute | annee1, couverture de grille complète | 16 488 heures ; pas de score prédictif |
-| Dense spécialisé inspiré de la troisième équipe | Deux blocs internes, 2451 et 2851 | 2451 : 0,330400 ; 2851 : 0,162081 (interne) |
-
-Le résultat thermique dépend de la graine et de la période. Les scores internes ne se
-comparent pas directement au score annee2. Le dernier essai ne doit pas être présenté
-comme une reproduction exacte de la solution historique.
+Placer le kit dans data/annee1. Ne pas publier les donnees.
 
 ```bash
-python run_experiment.py --list
-python run_experiment.py dense_specialise --features solaire --seed 42
+python train.py --train_dir data/annee1 --out_dir models/final_retrained
+python predict.py --test_dir DOSSIER --out predictions_retrained.csv --model_dir models/final_retrained
 ```
 
-Les anciens scripts autonomes sont centralisés dans `experiments/scripts/history/`.
-Les résultats sont conservés pour le rapport ; les modules utilisés par le simulateur
-restent à la racine. Mettre à jour ce résumé après chaque essai terminé, sans remplacer
-un ancien score ni omettre un échec.
+Tous les reseaux sont reentraines depuis le kit, sans lecture d'annee2 ni reutilisation des poids fournis.
+Un dossier de sortie existant est refuse. Les hyperparametres sont fixes, sans nouvelle selection.
 
-### Candidat dense specialise (11 novembre 2026)
+**Deux reentrainements complets consecutifs ont donne les memes parametres et pretraitements
+pour les 15 checkpoints dans l'environnement de verification.** La reproduction Windows reste a faire.
+Les anciens poids donnaient 0,091308 ; la difference avec le reentrainement est documentee,
+et aucune identite entre plateformes n'est promise.
 
-Resultats locaux rapportes par l'utilisateur : architecture inspiree de shelfwise, meilleur RMSE agrege interne 0.330400 sur NPWD2451 et 0.162081 sur NPWD2851. Le premier bloc retient une constante : generalisation non demontree. Voir [le registre](experiments/README.md) pour les scores et commandes.
+## Verification officielle
 
-`python run_experiment.py finaliser_dense` cree `models/world_dense` depuis le modele actuel sans ecraser celui-ci. `predict.py --model_dir models/world_dense` utilise ce candidat. Score externe encore non mesure.
+```bash
+python make_validation.py --annee data/annee2 --out validation
+python predict.py --test_dir validation/test --out validation/pred_final.csv
+python evaluate.py --pred validation/pred_final.csv --verite validation/verite_horaire.csv --heures validation/test/heures_a_predire.csv
+python -m unittest discover -s tests -p "test_*_ci.py" -v
+```
 
-Reentrainement complet en une commande : `python train.py --dense --train_dir data/annee1 --out_dir models/world_dense_retrained`. Ce chemin reentraine aussi le world model de reference. Il est plus long que le refit des seuls specialistes.
+Onze tests techniques passent. Les tests synthetiques verifient le logiciel ;
+les scores scientifiques sont mesures separement sur le kit.
+
+## Progression mesuree
+
+| Version | RMSE annee2 |
+|---|---:|
+| Constante initiale | 0,105753 |
+| Ridge FTL | 0,104479 |
+| Ridge + boosting selectionne sur 2551 | 0,103888 |
+| Ensemble GRU residuel | 0,104287 |
+| GRU + specialistes denses, console Windows | 0,099301 |
+| Ensemble diversifie, une graine de contexte | 0,092041 |
+| Ensemble diversifie, trois graines de contexte | 0,091308 |
+| Livraison issue du reentrainement complet verifie | **0,091278** |
+
+Les deux dernieres lignes ont la meme architecture et les memes hyperparametres.
+Le petit ecart n'est pas un nouveau gain architectural.
+
+## Documentation et prochaines etapes
+
+- [Installation, commandes, architecture et limites](DELIVERY.md)
+- [Registre central de toutes les experiences, y compris les echecs](experiments/README.md)
+- [Verification, versions et empreintes des poids](experiments/delivery_checks.json)
+- [Methode de l'ensemble diversifie](experiments/ENSEMBLE_DIVERSIFIE.md)
+- [Historique et ablations du GRU](WORLD_MODEL.md)
+
+`python run_experiment.py --list` liste les experiences ; les anciens scripts autonomes sont
+dans experiments/scripts/history. La baseline constante utilise predict_constant.py.
+Les variantes historiques d'entrainement restent accessibles avec --variant world ou --variant dense.
+
+Rendu documentaire et demo prepares le 15 novembre : voir ci-dessous. Restent la verification Windows et la preparation personnelle de la soutenance. Le bonus pilote n'est pas realise.
+
+### Derniers essais du 14 novembre
+
+Calibration conditionnee au planning : RMSE 0,091304, rejetee face a 0,091278. Moyenne des poids sur les dix dernieres epoques : degradation sur les deux blocs internes et les trois graines, donc aucun nouveau test sur annee2 pour cette piste. Poids livres inchanges. [Protocoles et resultats](experiments/README.md).
+
+## Rendu du 15 novembre 2026
+
+- [Guide de remise et commandes](rendu/LIRE_AVANT_REMISE.md)
+- [Rapport d'ablation de deux pages](rendu/rapport_ablation.pdf)
+- [Demo autonome a ouvrir dans un navigateur](rendu/demo.html)
+- [Fiches des donnees](rendu/FICHES_DONNEES.md)
+- [Trame de soutenance et questions](rendu/SOUTENANCE.md)
+- [Erreurs par circuit](rendu/erreurs_circuits.csv) et [par horizon](rendu/erreur_par_horizon.csv)
+
+Le rendu utilise la prediction finale a 0,091278. Les 12 graphiques de comparaison montrent trois circuits a J0/J180/J365/J600, sans selection des meilleures fenetres. La dispersion n'est pas un intervalle de confiance calibre. Regeneration : `python build_rendu.py --pred validation/pred_final.csv --spread validation/spread_final.csv` (matplotlib et reportlab necessaires pour les documents, pas pour l'inference). Aucun poids modifie.

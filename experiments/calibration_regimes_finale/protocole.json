@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "biais_constant": null,
+    "regimes_24": 24,
+    "regimes_168": 168
+  },
+  "gate": "RMSE strictement inferieur au biais constant sur chacun des deux blocs",
+  "data": "annee1 uniquement",
+  "external_evaluation": false
+}

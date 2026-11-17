@@ -1,0 +1,15 @@
+{
+  "members": [
+    "seed_42.pt",
+    "seed_43.pt",
+    "seed_44.pt"
+  ],
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "epochs": 30,
+  "calibration": "biais_entier_par_membre",
+  "aggregation": "moyenne uniforme, aucune selection de graine"
+}

@@ -101,7 +101,7 @@ FTL + indicateurs solaires bruts et historiques, graine 42. Aucun score annee2 d
 
 RMSE agreges par SSE/n : 2451 petit 0.331762 / inspire 0.330400 ; 2851 petit 0.163077 / inspire 0.162081. Les gains sont concentres sur le dernier bloc ; le repli constant du premier bloc masque l'echec des reseaux entraines. Ce classement ne prouve pas la robustesse d'un refit fixe.
 
-Decision : arreter la recherche d'architectures sous contrainte de delai. DENSE-02 est un candidat fixe : inspire_3e, 13/21 epoques, graines 42/43/44, moyenne des predictions ; maintien des 31 autres circuits du world model. Evaluation externe encore A FAIRE par l'utilisateur. Aucun gain global annonce.
+Decision : arreter la recherche d'architectures sous contrainte de delai. DENSE-02 est un candidat fixe : inspire_3e, 13/21 epoques, graines 42/43/44, moyenne des predictions ; maintien des 31 autres circuits du world model. Evaluation externe effectuee par l'utilisateur : voir DENSE-02 ci-dessous.
 
 ```powershell
 .\.venv\Scripts\python.exe run_experiment.py finaliser_dense
@@ -110,3 +110,53 @@ Decision : arreter la recherche d'architectures sous contrainte de delai. DENSE-
 ```
 
 Les indicateurs solaires sont reconstruits depuis SAAF et LT, avec la meme approximation minute que prepare_physique.py ; les eclipses ne sont pas appliquees. Les historiques concernent le contexte connu, pas les consommations futures. Les specialistes sont des regressions denses sans autoregression ; les 31 autres circuits gardent le GRU autonome. L'ecart-type de trois membres mesure leur desaccord, pas une garantie de couverture probabiliste.
+
+## DENSE-02 — candidat retenu le 12 novembre 2026
+
+Source : console Windows transmise par l'utilisateur, evaluateur officiel ; execution non reproduite par l'assistant.
+RMSE = **0,099301**, 530409 valeurs notees sur 16073 heures, 16319 heures predites.
+Reference GRU : 0,104287 ; baisse relative 4,78 %. Constante : 0,105753 ; baisse 6,10 %.
+Architecture et hyperparametres figes par accord explicite : pas d'agrandissement des reseaux.
+Les poids entraines ne figurent pas encore sur GitHub au controle du 12 novembre.
+La sauvegarde exacte des poids, leur empreinte et le reentrainement complet restent a verifier.
+Annee2 a ete consultee plusieurs fois : il s'agit d'une validation de developpement, pas d'un test independant.
+Le gain global ne permet pas de separer l'apport individuel des deux circuits.
+
+## RECHERCHE-01 — thermique et commandes
+
+Execute par l'assistant sur le kit local, graine 42. Internes 0,095730 / 0,064166 ; refit 30 epoques ; officiel annee2 **0,106702** sur 530409 valeurs. Echec externe, +7,45 % de RMSE vs candidat. Aucun changement au modele retenu. [Protocole et sources](RECHERCHE_THERMIQUE.md). Resultats et empreinte du modele dans `recherche_thermique_dmop/`. Les poids de cet essai rejete restent locaux ; code et protocole permettent sa regeneration.
+
+## CALIBRATION-01 et ENSEMBLE-01 — 12 novembre 2026
+
+Calibration selectionnee sur les deux blocs internes : biais entier des sept jours initiaux. Nouveau MLP calibre seul 0,105460 ; reference reentrainee Linux 0,099298 ; moyenne 50/50 fixee avant evaluation **0,092041**. Meme evaluateur, 530409 cellules. Execute par l'assistant sur le kit local ; reproduction utilisateur en attente. Les poids precedents sont conserves. [Details et limites](ENSEMBLE_DIVERSIFIE.md). Ne pas confondre cette amelioration de 7,31 % avec l'objectif de 30 % non atteint.
+
+## ENSEMBLE-02 — verification trois graines, consignee le 13 novembre 2026
+
+Parametres inchanges, graines 42/43/44 fixees avant le test, aucune selection individuelle. Chaque MLP est calibre sur power_init, puis leurs predictions sont moyennees. Melange fixe 50/50 avec world_dense. RMSE officiel **0,091308**, 530409 valeurs sur 16073 heures. Baisse 0,80 % vs ensemble avec une seule graine et 8,05 % vs candidat Windows 0,099301. Dix tests techniques passent. Poids et empreintes sauvegardes ; Windows et test cache non verifies. Ne pas presenter ce seul essai comme preuve de robustesse a toutes les initialisations ou periodes.
+
+## LIVRAISON-01 — 14 novembre 2026
+
+Interface officielle integree, poids autonomes dans models/final, reentrainement complet en une commande. Onze tests techniques passent. Deux reentrainements complets consecutifs ont des parametres et pretraitements identiques sur les 15 checkpoints dans l'environnement Linux de verification. Le premier est livre : RMSE officiel 0,09127825323119007. Les anciens poids donnaient 0,0913080645662246 ; cause exacte de l'ecart historique non isolee, pas de promesse d'identite entre environnements. L'interface de livraison reproduit exactement les predictions du reentrainement retenu. [Details et empreintes](delivery_checks.json), [guide de livraison](../DELIVERY.md). Windows reste a verifier. Aucun changement d'architecture ni selection supplementaire sur annee2.
+
+## DERNIERS-ESSAIS-01 — 14 novembre 2026
+
+Deux pistes rejetees ; livraison inchangee : **0,09127825323119007**, soit 13,69 % de RMSE en moins vs baseline 0,105753. Objectif -20 % : 0,0846024, non atteint.
+
+| Essai | Bloc 60-80 % | Bloc 80-100 % | Decision |
+|---|---:|---:|---|
+| Biais constant contexte | 0,094409 | 0,063604 | Reference calibration |
+| Biais conditionne au planning, regularisation 24 | 0,094275 | 0,063489 | Controle externe 0,091304 : rejet |
+| Derniere epoque, ensemble 3 graines | 0,095430 | 0,062580 | Reference moyenne des poids |
+| Moyenne epoques 21-30, ensemble 3 graines | 0,096658 | 0,062900 | Rejet interne |
+
+Calibration : correction des residus initiaux selon les modes FTL/communications, avec pente regularisee vers zero. Apprentissage sur les sept jours autorises uniquement. Deux forces fixees (24, 168), choix 24 sur annee1. Controle externe unique : 0,0913044679813966, moins bon que la livraison.
+
+Moyenne des poids : AdamW et architecture inchanges, 30 epoques fixes, moyenne 21-30, graines 42/43/44 sans selection. Les six comparaisons individuelles se degradent aussi. Aucun test sur annee2 pour cette piste.
+
+Regle fixee avant chaque essai : ameliorer chacun des deux blocs internes. Pas de nouvelle recherche de parametres apres resultat. Cela limite la selection opportuniste sans prouver l'absence de surapprentissage : les blocs et annee2 ont deja ete consultes pendant le developpement. Le test cache reste necessaire.
+
+Scripts via run_experiment.py : calibration_regimes_finale, evaluer_calibration_regimes, moyenne_poids_interne. Les deux premiers reutilisent les checkpoints internes de calibration_sept_jours ; le controle externe reutilise validation/pred_release.csv pour isoler la correction. Les checkpoints intermediaires et predictions ne sont pas versionnes. moyenne_poids_interne reentraine ses six reseaux depuis annee1. Les sorties existantes sont preservees.
+
+Inspiration : [Izmailov et al., 2018](https://proceedings.mlr.press/r16/izmailov18a.html). Notre moyenne tardive avec AdamW ne reproduit pas exactement le protocole SWA de cet article.
+
+[Calibration interne](calibration_regimes_finale/resultats.csv), [controle externe](calibration_regimes_finale/evaluation.json), [moyenne des poids](moyenne_poids_interne/resultats.csv). Empreintes verifiees : tous les poids et manifestes de models/final sont inchanges.
